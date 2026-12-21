@@ -2,3 +2,6 @@ node_modules/
 
 # bun run build で作るサイト
 dist/
+
+# Cloudflare の道具（wrangler）の作業場所
+.wrangler/

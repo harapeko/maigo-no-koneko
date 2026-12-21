@@ -15,6 +15,7 @@ export const siteFiles = async (): Promise<Map<string, string>> =>
     ...[...pictures()].map(([path, svg]): [string, string] => [path.slice(1), svg]),
     // Cloudflare が読む設定。ファイルとしては配られない
     ['_redirects', redirects()],
+    ['_headers', await Bun.file(join(SRC, '_headers')).text()],
     ['404.html', html(NotFound())],
     ['style.css', await Bun.file(join(SRC, 'style.css')).text()],
     ['robots.txt', await Bun.file(join(SRC, 'robots.txt')).text()],

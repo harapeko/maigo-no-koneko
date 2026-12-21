@@ -1,0 +1,16 @@
+// Cloudflare の置き場所の設定（Workers の静的アセット。Worker のスクリプトはない）。置くのは bun run build で作る dist/ だけ。
+// 公開（wrangler deploy・ドメインのつなぎ）は、使う人が確かめてから行う。
+{
+  "name": "maigo-no-koneko",
+  "compatibility_date": "2026-12-20",
+  "assets": {
+    // dist/_headers と dist/_redirects は、ファイルとしては配られず、設定として効く
+    "directory": "./dist/",
+    // ない URL には 404 を返す。200 を返すと、でたらめな URL も遊んだ数に入る
+    "not_found_handling": "404-page",
+  },
+  // 下のドメインでだけ開けるようにする
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "maigo-no-koneko.harapeko.dev", "custom_domain": true }],
+}
