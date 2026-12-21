@@ -1,8 +1,9 @@
-# 人に頼まれて開く AI は、遊べるように全部許可する
+# 人に頼まれて開く AI は、遊べるように許可する。/ura は終わりのない遊びなので断る
 User-agent: Claude-User
 User-agent: ChatGPT-User
 User-agent: Google-Agent
 Allow: /
+Disallow: /ura
 
 # AI の学習と検索のためのロボットは、全部断る
 User-agent: ClaudeBot

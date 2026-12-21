@@ -22,7 +22,7 @@ const MAX_PAGES = MOVES + 2
 type PageProps = { title: string; head?: Child; picture?: string; children: Child }
 
 /** picture は飾り。なくても遊べるので、読み上げと AI には出さない（alt は空） */
-const Page = ({ title, head, picture, children }: PageProps) => (
+export const Page = ({ title, head, picture, children }: PageProps) => (
   <html lang="ja">
     <head>
       <meta charset="utf-8" />
