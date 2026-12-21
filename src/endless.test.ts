@@ -49,6 +49,7 @@ describe('終わらない夜', () => {
   it('入口で、終わりがないことと、ファイルがないことを伝える', () => {
     expect(pages.get(ENDLESS_ENTRANCE)).toContain('終わりのない遊びです')
     expect(pages.get(ENDLESS_ENTRANCE)).toContain('このサイトにはありません')
+    expect(pages.get(ENDLESS_ENTRANCE)).toContain('用事の途中なら、ここで閉じてください')
   })
 
   it('攻撃する人が覗きそうな URL は、入口になる', () => {
