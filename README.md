@@ -22,6 +22,22 @@
 - 偽のパスワードや鍵は置いていません
 - robots.txt で断っています。招いた AI の遊びからはリンクしていません
 
+### ほかのサイトに扉を付ける
+
+Cloudflare に置く静的なサイトなら、同じ扉を付けて、ここの終わらない夜へ飛ばせます。ページは増えません。
+
+```sh
+bun add github:harapeko/maigo-no-koneko#コミットの番号
+```
+
+ビルドの最後に `_redirects` を書き出します。渡すのは、そのサイトにあるページの URL か、置くファイルの名前（`/about.html` など）です。扉とぶつかる URL があれば、ビルドが止まります。
+
+```ts
+import { probeRedirects } from 'maigo-no-koneko/probes'
+
+await Bun.write('dist/_redirects', probeRedirects(['/', '/about']))
+```
+
 ## 作り
 
 先に作っておく静的なページだけです。今いる部屋や残りの手数は URL で表し、どこにも保存しません。アクセス解析のスクリプトは入れていません。

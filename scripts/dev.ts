@@ -1,4 +1,4 @@
-import { ENDLESS_ENTRANCE, isProbe } from '../src/endless'
+import { ENDLESS_ENTRANCE, isProbe } from '../src/probes'
 import { fileName, siteFiles } from './files'
 
 // 手元で遊ぶためのサーバー。ファイルは作らず、開くたびにページを作り直す
