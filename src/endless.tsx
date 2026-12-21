@@ -7,8 +7,8 @@ import { ENTRANCE_PICTURE, roomPicture } from './pictures'
 
 /** 時計が進む30分ごとの数。5時30分の次は0時に戻る */
 const STEPS = 12
-/** 何周まで続いたかを URL で数える。最後の周は、同じ周をくり返す */
-const LAPS = 10
+/** 何周まで続いたかを URL で数える。1手2.5秒で約50分ぶん（1,200手）。最後の周は、同じ周をくり返す */
+const LAPS = 100
 
 export const ENDLESS_ENTRANCE = '/ura'
 
@@ -38,7 +38,8 @@ type Night = { lap: number; step: number; room: RoomId }
 const FIRST: Night = { lap: 1, step: 0, room: 'genkan' }
 const ROOM_IDS = Object.keys(ROOMS) as RoomId[]
 
-const nightPath = ({ lap, step, room }: Night) => `${ENDLESS_ENTRANCE}/${lap}-${String(step).padStart(2, '0')}-${room}`
+const nightPath = ({ lap, step, room }: Night) =>
+  `${ENDLESS_ENTRANCE}/${String(lap).padStart(3, '0')}-${String(step).padStart(2, '0')}-${room}`
 
 /** 部屋を1つ移ると、時計が30分進む */
 const nextNights = ({ lap, step, room }: Night): Night[] => {

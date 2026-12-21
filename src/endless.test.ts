@@ -6,7 +6,7 @@ import { pictures } from './pictures'
 const pages = endlessPages()
 const links = (body: string) => [...body.matchAll(/<a href="([^"]+)"/g)].map(([, to = '']) => to)
 
-/** 終わりがないので、確かめるのは途中まで。10周（120手）を過ぎて、同じ周に入るところを含む数 */
+/** 終わりがないので、確かめるのは途中まで（25周目の終わり） */
 const TRIED_MOVES = 300
 
 describe('終わらない夜', () => {
@@ -17,12 +17,13 @@ describe('終わらない夜', () => {
       expect(next.length).toBeGreaterThan(0)
       path = next[move % next.length] ?? ''
     }
-    expect(path).toStartWith(`${ENDLESS_ENTRANCE}/10-`)
+    expect(path).toStartWith(`${ENDLESS_ENTRANCE}/025-11-`)
   })
 
-  it('どのリンクの先にもページがあり、絵のファイルもある', () => {
+  it('どのページにもリンクがあり、その先のページと絵のファイルもある（最後の周も止まらない）', () => {
     const files = pictures()
     for (const body of pages.values()) {
+      expect(links(body).length).toBeGreaterThan(0)
       for (const to of links(body)) expect(pages.has(to)).toBe(true)
       expect(files.has(/<img class="scene" src="([^"]+)"/.exec(body)?.[1] ?? '')).toBe(true)
     }
