@@ -1,0 +1,17 @@
+# 人に頼まれて開く AI は、遊べるように全部許可する
+User-agent: Claude-User
+User-agent: ChatGPT-User
+User-agent: Google-Agent
+Allow: /
+
+# AI の学習と検索のためのロボットは、全部断る
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+Disallow: /
+
+# そのほかは入口だけ。入口の noindex を読んでもらうため、入口は断らない
+User-agent: *
+Allow: /$
+Disallow: /

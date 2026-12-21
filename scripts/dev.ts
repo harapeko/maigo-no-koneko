@@ -1,0 +1,23 @@
+import { fileName, siteFiles } from './files'
+
+// 手元で遊ぶためのサーバー。ファイルは作らず、開くたびにページを作り直す
+
+const TYPES: Readonly<Record<string, string>> = { html: 'text/html', css: 'text/css', txt: 'text/plain' }
+
+const server = Bun.serve({
+  // この Mac の中からだけ開ける
+  hostname: 'localhost',
+  port: 3300,
+  fetch: async (request) => {
+    const files = await siteFiles()
+    const { pathname } = new URL(request.url)
+    const name = files.has(pathname.slice(1)) ? pathname.slice(1) : fileName(pathname)
+    const body = files.get(name)
+    const type = TYPES[name.split('.').at(-1) ?? ''] ?? 'text/html'
+    return new Response(body ?? files.get('404.html'), {
+      status: body === undefined ? 404 : 200,
+      headers: { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store' },
+    })
+  },
+})
+console.log(`${server.url} で遊べます`)

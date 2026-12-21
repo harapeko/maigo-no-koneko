@@ -1,0 +1,4 @@
+node_modules/
+
+# bun run build で作るサイト
+dist/

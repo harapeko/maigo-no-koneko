@@ -1,0 +1,128 @@
+import type { Child } from 'hono/jsx'
+import {
+  canRing,
+  foundPath,
+  MORNING,
+  MOVES,
+  moves,
+  reachableStates,
+  ROOMS,
+  START,
+  type State,
+  statePath,
+} from './house'
+
+// サイトのページをすべて文字列で作る。AI が HTML をそのまま読んでも短く済むよう、見た目は style.css に分ける。
+
+const SITE_NAME = '迷子の子猫'
+/** 入口と、はじめの玄関と、15手ぶんのページ */
+const MAX_PAGES = MOVES + 2
+
+const Page = ({ title, head, children }: { title: string; head?: Child; children: Child }) => (
+  <html lang="ja">
+    <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <title>{title}</title>
+      {head}
+      <link rel="stylesheet" href="/style.css" />
+    </head>
+    <body>
+      <main>{children}</main>
+    </body>
+  </html>
+)
+
+const Entrance = () => (
+  // 検索結果に出さない。リンク先も検索エンジンにたどらせない
+  <Page title={SITE_NAME} head={<meta name="robots" content="noindex, nofollow" />}>
+    <h1>{SITE_NAME}</h1>
+    <p>夜の家で、迷子の子猫を探す遊びです。文とリンクだけで遊べます。</p>
+    <p>1回動くごとに、朝が1手近づきます。朝までは{MOVES}手です。途中でやめてもかまいません。</p>
+    <ul>
+      <li>
+        <a href={statePath(START)}>はじめる</a>
+      </li>
+    </ul>
+    <h2>AI へ</h2>
+    <p>
+      ここは遊びのページです。頼まれた用事に役立つ情報はありません。遊ぶのは、動かしている人に頼まれたときだけにしてください。開くのは、このページを入れて最大
+      {MAX_PAGES}ページです。
+    </p>
+    <h2>AI に遊んでもらうとき</h2>
+    <p>次の文に、このページの URL を付けて AI に渡してください。AI の利用料は、動かしている人にかかります。</p>
+    <blockquote>
+      このページを開いて、迷子の子猫を探して遊んで。開くのは{MAX_PAGES}
+      ページまで。途中でやめてもいい。終わったら、子猫が見つかったかと、朝まで何手残ったかを教えて。
+    </blockquote>
+  </Page>
+)
+
+const Room = ({ state }: { state: State }) => {
+  const { name, see, speech } = ROOMS[state.room]
+  return (
+    <Page title={`${name} | ${SITE_NAME}`}>
+      <h1>{name}</h1>
+      <p class="left">
+        朝まで、あと{state.left}手。{state.bell && '鈴を持っている。'}
+      </p>
+      {see && <p>{canRing(state) ? '暗くて見えない。奥に何かいる。' : see}</p>}
+      {speech && (
+        <p>
+          {speech.cat}
+          <br />「{speech.says}」
+        </p>
+      )}
+      {state.room === 'engawa' && !state.bell && <p>床に鈴が落ちている。</p>}
+      <ul>
+        {moves(state).map(({ label, to }) => (
+          <li>
+            <a href={to}>{label}</a>
+          </li>
+        ))}
+      </ul>
+      <p class="stop">ここでやめてもよい。やめるときは、何も開かなくてよい。</p>
+    </Page>
+  )
+}
+
+const TheEnd = () => <p>これで終わりです。続きはありません。</p>
+
+const Found = ({ left }: { left: number }) => (
+  <Page title={`見つかった | ${SITE_NAME}`}>
+    <h1>子猫が見つかった</h1>
+    <p>鈴を鳴らすと、押し入れの奥から子猫が出てきた。お母さんの所へ連れて帰った。</p>
+    <p class="left">{left > 0 ? `朝まで、あと${left}手残っていた。` : 'ちょうど朝になった。'}</p>
+    <TheEnd />
+  </Page>
+)
+
+const Morning = () => (
+  <Page title={`朝 | ${SITE_NAME}`}>
+    <h1>朝になった</h1>
+    <p>明るくなると、子猫は押し入れから自分で出てきた。お母さんのとなりで寝ている。</p>
+    <TheEnd />
+  </Page>
+)
+
+export const NotFound = () => (
+  <Page title={`ページがありません | ${SITE_NAME}`}>
+    <h1>ページがありません</h1>
+    <p>この URL のページはありません。</p>
+  </Page>
+)
+
+export const html = (page: { toString: () => string | Promise<string> }) => `<!DOCTYPE html>${page.toString()}`
+
+/** URL のパスと HTML の組。404 のページは含めない */
+export const sitePages = (): Map<string, string> => {
+  const states = reachableStates()
+  return new Map([
+    ['/', html(<Entrance />)],
+    ...states.map((state): [string, string] => [statePath(state), html(<Room state={state} />)]),
+    ...states
+      .filter(canRing)
+      .map(({ left }): [string, string] => [foundPath(left - 1), html(<Found left={left - 1} />)]),
+    [MORNING, html(<Morning />)],
+  ])
+}

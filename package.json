@@ -1,0 +1,23 @@
+{
+  "name": "maigo-no-koneko",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "check": "bun run typecheck && bun run format:check && bun run test",
+    "typecheck": "bun check --no-script",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "test": "bun test",
+    "build": "bun scripts/build.ts",
+    "dev": "bun --hot scripts/dev.ts"
+  },
+  "dependencies": {
+    "hono": "5.0.3"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "oxfmt": "0.83.0",
+    "typescript": "7.1.2"
+  }
+}

@@ -1,0 +1,3 @@
+# 依存を足すとき、package.json に ^ なしの固定の版で書く
+[install]
+exact = true
