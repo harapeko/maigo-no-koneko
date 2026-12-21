@@ -2,7 +2,7 @@ import { ROOMS, type RoomId } from './house'
 import { html, Page } from './pages'
 import { ENTRANCE_PICTURE, roomPicture } from './pictures'
 
-// 終わらない夜。ふつうの用事では開かない URL（/.env など）を探しに来た相手だけが入る。
+// 終わらない夜。攻撃する人が覗きそうな URL（/.env など）を探しに来た相手だけが入る。
 // 子猫はいつも次の部屋へ行ったあとで、見つからない。置くのは静的なページだけなので、続けられてもこちらの費用は増えない。
 
 /** 時計が進む30分ごとの数。5時30分の次は0時に戻る */
@@ -12,26 +12,93 @@ const LAPS = 100
 
 export const ENDLESS_ENTRANCE = '/ura'
 
-/** 探りに来た相手が開く URL。遊びにも、ふつうの用事にも使わない（/.well-known/ は用事で開かれるので入れない） */
-export const PROBES = [
-  '/.env',
-  '/.env.local',
-  '/.env.production',
+/**
+ * 攻撃する人が覗きそうな URL。このサイトにはどれもない。
+ * ふつうの用事で開かれる URL（/.well-known/・/sitemap.xml・/favicon.ico・/api など）は入れない
+ */
+const PROBE_FILES = [
+  // 環境変数・鍵・パスワード
+  ...['', '.local', '.development', '.staging', '.production', '.example', '.backup', '.bak', '.old', '.save'].map(
+    (end) => `/.env${end}`,
+  ),
+  '/.git-credentials',
+  '/.gitconfig',
+  '/.htaccess',
+  '/.htpasswd',
+  '/.npmrc',
+  '/.bash_history',
   '/.DS_Store',
+  '/id_rsa',
+  '/credentials.json',
+  '/secrets.json',
+  // 設定
+  '/config.json',
+  '/config.yml',
+  '/appsettings.json',
+  '/docker-compose.yml',
+  '/web.config',
+  // バックアップとデータベース
+  '/backup.sql',
+  '/backup.zip',
+  '/backup.tar.gz',
+  '/database.sql',
+  '/db.sql',
+  '/dump.sql',
+  '/site.zip',
+  '/www.zip',
+  // PHP と WordPress
+  '/admin.php',
   '/config.php',
   '/info.php',
+  '/login.php',
   '/phpinfo.php',
+  '/shell.php',
+  '/test.php',
   '/wp-config.php',
+  '/wp-config.php.bak',
   '/wp-login.php',
   '/xmlrpc.php',
-  '/.aws/*',
-  '/.git/*',
-  '/.ssh/*',
-  '/wp-admin/*',
-] as const
+  // ログイン（このサイトにはない）
+  '/login',
+  '/signin',
+  '/user/login',
+  // サーバーの状態
+  '/server-info',
+  '/server-status',
+]
 
-/** Cloudflare の _redirects の中身。静的なものを先に書く決まりなので、PROBES の順のまま並べる */
-export const redirects = () => PROBES.map((path) => `${path} ${ENDLESS_ENTRANCE} 302\n`).join('')
+/** 中のどのファイルを探しに来ても送るフォルダ */
+const PROBE_FOLDERS = [
+  '/.aws',
+  '/.docker',
+  '/.git',
+  '/.hg',
+  '/.idea',
+  '/.kube',
+  '/.ssh',
+  '/.svn',
+  '/.vscode',
+  '/_profiler',
+  '/actuator',
+  '/admin',
+  '/administrator',
+  '/cgi-bin',
+  '/phpmyadmin',
+  '/pma',
+  '/vendor',
+  '/wp-admin',
+  '/wp-content',
+  '/wp-includes',
+]
+
+export const isProbe = (path: string) =>
+  PROBE_FILES.includes(path) || PROBE_FOLDERS.some((folder) => path === folder || path.startsWith(`${folder}/`))
+
+/** Cloudflare の _redirects の中身。「*」のある行は、ない行よりあとに書く決まり */
+export const redirects = () =>
+  [...PROBE_FILES, ...PROBE_FOLDERS, ...PROBE_FOLDERS.map((folder) => `${folder}/*`)]
+    .map((path) => `${path} ${ENDLESS_ENTRANCE} 302\n`)
+    .join('')
 
 type Night = { lap: number; step: number; room: RoomId }
 

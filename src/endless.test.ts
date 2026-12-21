@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { ENDLESS_ENTRANCE, endlessPages, PROBES, redirects } from './endless'
+import { ENDLESS_ENTRANCE, endlessPages, isProbe, redirects } from './endless'
 import { sitePages } from './pages'
 import { pictures } from './pictures'
 
@@ -51,11 +51,35 @@ describe('終わらない夜', () => {
     expect(pages.get(ENDLESS_ENTRANCE)).toContain('このサイトにはありません')
   })
 
-  it('探りに来た URL だけを送る。/.well-known/ は送らない', () => {
-    expect(redirects()).toContain(`/.env ${ENDLESS_ENTRANCE} 302\n`)
-    expect(redirects()).not.toContain('.well-known')
-    const splats = PROBES.map((path) => path.endsWith('*'))
-    expect(splats).toStrictEqual(splats.toSorted((a, b) => Number(a) - Number(b)))
+  it('攻撃する人が覗きそうな URL は、入口になる', () => {
+    const probes = [
+      '/.env',
+      '/info.php',
+      '/login',
+      '/backup.sql',
+      '/.git/config',
+      '/wp-admin',
+      '/wp-admin/setup.php',
+      '/admin/',
+    ]
+    expect(probes.filter((path) => !isProbe(path))).toStrictEqual([])
+  })
+
+  it('招いた AI の遊びと、ふつうの用事で開かれる URL は、入口にならない', () => {
+    const usual = ['/robots.txt', '/sitemap.xml', '/favicon.ico', '/.well-known/security.txt', '/api', '/api/v1']
+    const site = [...sitePages().keys(), ...pages.keys(), ...pictures().keys(), '/style.css']
+    expect([...usual, ...site].filter(isProbe)).toStrictEqual([])
+  })
+
+  it('_redirects は Cloudflare の決まりの中に収まる（「*」のない行が先で2,000まで、ある行は100まで）', () => {
+    const splats = redirects()
+      .trim()
+      .split('\n')
+      .map((line) => line.includes('*'))
+    const plain = splats.indexOf(true)
+    expect(plain).toBeLessThanOrEqual(2000)
+    expect(splats.slice(plain).every(Boolean)).toBe(true)
+    expect(splats.length - plain).toBeLessThanOrEqual(100)
   })
 
   it('robots.txt を守る相手は、招いた AI も入れない', async () => {
