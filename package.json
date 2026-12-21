@@ -10,6 +10,7 @@
     "format:check": "oxfmt --check",
     "test": "bun test",
     "build": "bun scripts/build.ts",
+    "readme": "bun scripts/readme.ts",
     "dev": "bun --hot scripts/dev.ts"
   },
   "dependencies": {
