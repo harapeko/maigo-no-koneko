@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import { MORNING, MOVES, moves, reachableStates, START, statePath } from './house'
 import { sitePages } from './pages'
+import { pictures } from './pictures'
 
 const pages = sitePages()
 const links = (body: string) => [...body.matchAll(/<a href="([^"]+)"/g)].map(([, to = '']) => to)
@@ -60,5 +61,22 @@ describe('夜の家', () => {
   it('1ページの HTML は 2,000 文字まで（読む AI の費用を増やさない）', () => {
     const longest = Math.max(...[...pages.values()].map((body) => body.length))
     expect(longest).toBeLessThanOrEqual(2000)
+  })
+
+  it('どの絵のファイルもあり、絵がなくても読めるよう alt は空にする', () => {
+    const files = pictures()
+    for (const body of pages.values()) {
+      const images = body.match(/<img [^>]*>/g) ?? []
+      expect(images.length).toBeGreaterThan(0)
+      for (const image of images) {
+        expect(image).toContain('alt=""')
+        expect(files.has(/src="([^"]+)"/.exec(image)?.[1] ?? '')).toBe(true)
+      }
+    }
+  })
+
+  it('えんがわの絵の鈴は、拾うと消える', () => {
+    expect(pages.get('/yoru/12-engawa')).toContain('/e/engawa.svg')
+    expect(pages.get('/yoru/11-engawa-suzu')).toContain('/e/engawa-suzu.svg')
   })
 })

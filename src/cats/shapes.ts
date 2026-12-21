@@ -1,0 +1,139 @@
+import { grid } from './pixels'
+
+// 猫の形。子猫のほかは、cat-glucose-log-viewer（同じ作者、MIT）から写した。
+// K は輪郭、O は毛、M は口もとと腹、P は耳の中と鼻、C はほお、E と e は目。毛の色は coats.ts で決める。
+
+/** 顔（14×11） */
+export const FACE = grid(`
+.KK........KK.
+KOOK......KOOK
+KOPOKKKKKKOPOK
+KOOOOOOOOOOOOK
+KOOOOOOOOOOOOK
+KOOEeOOOOeEOOK
+KOOEEOOOOEEOOK
+KCCOOOPPOOOCCK
+KOOOKMKKMKOOOK
+.KOOOKMMKOOOK.
+..KKKKKKKKKK..
+`)
+
+/** 目を閉じた顔 */
+export const BLINK = grid(`
+.KK........KK.
+KOOK......KOOK
+KOPOKKKKKKOPOK
+KOOOOOOOOOOOOK
+KOOOOOOOOOOOOK
+KOOOOOOOOOOOOK
+KOOKKOOOOKKOOK
+KCCOOOPPOOOCCK
+KOOOKMKKMKOOOK
+.KOOOKMMKOOOK.
+..KKKKKKKKKK..
+`)
+
+/** 寝ている顔 */
+export const SLEEPING = grid(`
+.KK........KK.
+KOOK......KOOK
+KOPOKKKKKKOPOK
+KOOOOOOOOOOOOK
+KOOOOOOOOOOOOK
+KOOOOOOOOOOOOK
+KOKKKOOOOKKKOK
+KCCOOOPPOOOCCK
+KOOOKMKKMKOOOK
+.KOOOKMMKOOOK.
+..KKKKKKKKKK..
+`)
+
+/** 笑っている顔 */
+export const SMILE = grid(`
+.KK........KK.
+KOOK......KOOK
+KOPOKKKKKKOPOK
+KOOOOOOOOOOOOK
+KOOOOOOOOOOOOK
+KOOKOOOOOOKOOK
+KOKOKOOOOKOKOK
+KCCOOOPPOOOCCK
+KOOOKMKKMKOOOK
+.KOOOKMMKOOOK.
+..KKKKKKKKKK..
+`)
+
+/** 座っている体。顔の10ドット下に置く */
+export const BODY = grid(`
+..KOOMMMMOOK..
+.KOOOMMMMOOOK.
+.KOOOMMMMOOOK.
+.KOOOMMMMOOOK.
+.KOMMKMMKMMOK.
+..KKKKKKKKKK..
+`)
+
+/** しっぽ（2つを入れ替えて振る） */
+export const TAIL_UP = grid(`
+.KK.
+KOOK
+.KOK
+KOOK
+OOK.
+KK..
+`)
+
+export const TAIL_DOWN = grid(`
+....
+..KK
+.KOK
+KOOK
+OOK.
+KK..
+`)
+
+/** 丸くなった体 */
+export const LOAF = grid(`
+.....KKKKKKKKK....
+...KKOOOOOOOOOKK..
+..KOOOOOOOOOOOOOK.
+.KOOOOOOOOOOOOOOOK
+.KOOOOOOOOOOOOOOOK
+.KOOOOOOOOOOOOOOOK
+..KKKKKKKKKKKKKKK.
+`)
+
+/** 子猫（10×12）。頭が大きく、体が小さい */
+export const KITTEN = grid(`
+.KK....KK.
+KOOK..KOOK
+KOPOKKOPOK
+KOOSOOSOOK
+KOEOOOOEOK
+KOEOOOOEOK
+KCCOPPOCCK
+.KOOMMOOK.
+.KKKKKKKK.
+.KOOMMOOK.
+.KMMKKMMK.
+..KKKKKK..
+`)
+
+/** 目を閉じた子猫の、目の2行だけ */
+export const KITTEN_BLINK = grid(`
+OOOOOO
+KOOOOK
+`)
+
+/** 丸くなって寝ている子猫（15×9） */
+export const KITTEN_SLEEPING = grid(`
+.KK....KK......
+KOOK..KOOK.....
+KOPOKKOPOKKKK..
+KOOSOOSOOKOOOK.
+KOOOOOOOOKOSOOK
+KKKOOOOKKKOOSOK
+KCCOPPOCCKOOOOK
+.KOOMMOOKOOOOK.
+..KKKKKKKKKKK..
+`)

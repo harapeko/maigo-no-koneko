@@ -11,6 +11,7 @@ import {
   type State,
   statePath,
 } from './house'
+import { BELL_PICTURE, ENTRANCE_PICTURE, FOUND_PICTURE, ICON, MORNING_PICTURE, roomPicture, SIZE } from './pictures'
 
 // サイトのページをすべて文字列で作る。AI が HTML をそのまま読んでも短く済むよう、見た目は style.css に分ける。
 
@@ -18,16 +19,21 @@ const SITE_NAME = '迷子の子猫'
 /** 入口と、はじめの玄関と、15手ぶんのページ */
 const MAX_PAGES = MOVES + 2
 
-const Page = ({ title, head, children }: { title: string; head?: Child; children: Child }) => (
+type PageProps = { title: string; head?: Child; picture?: string; children: Child }
+
+/** picture は飾り。なくても遊べるので、読み上げと AI には出さない（alt は空） */
+const Page = ({ title, head, picture, children }: PageProps) => (
   <html lang="ja">
     <head>
       <meta charset="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <title>{title}</title>
       {head}
+      <link rel="icon" href={ICON} />
       <link rel="stylesheet" href="/style.css" />
     </head>
     <body>
+      {picture && <img class="scene" src={picture} alt="" width={SIZE.width * 4} height={SIZE.height * 4} />}
       <main>{children}</main>
     </body>
   </html>
@@ -35,7 +41,7 @@ const Page = ({ title, head, children }: { title: string; head?: Child; children
 
 const Entrance = () => (
   // 検索結果に出さない。リンク先も検索エンジンにたどらせない
-  <Page title={SITE_NAME} head={<meta name="robots" content="noindex, nofollow" />}>
+  <Page title={SITE_NAME} head={<meta name="robots" content="noindex, nofollow" />} picture={ENTRANCE_PICTURE}>
     <h1>{SITE_NAME}</h1>
     <p>夜の家で、迷子の子猫を探す遊びです。文とリンクだけで遊べます。</p>
     <p>1回動くごとに、朝が1手近づきます。朝までは{MOVES}手です。途中でやめてもかまいません。</p>
@@ -61,10 +67,16 @@ const Entrance = () => (
 const Room = ({ state }: { state: State }) => {
   const { name, see, speech } = ROOMS[state.room]
   return (
-    <Page title={`${name} | ${SITE_NAME}`}>
+    <Page title={`${name} | ${SITE_NAME}`} picture={roomPicture(state)}>
       <h1>{name}</h1>
       <p class="left">
-        朝まで、あと{state.left}手。{state.bell && '鈴を持っている。'}
+        朝まで、あと{state.left}手。
+        {state.bell && (
+          <>
+            <img class="bell" src={BELL_PICTURE} alt="" />
+            鈴を持っている。
+          </>
+        )}
       </p>
       {see && <p>{canRing(state) ? '暗くて見えない。奥に何かいる。' : see}</p>}
       {speech && (
@@ -89,7 +101,7 @@ const Room = ({ state }: { state: State }) => {
 const TheEnd = () => <p>これで終わりです。続きはありません。</p>
 
 const Found = ({ left }: { left: number }) => (
-  <Page title={`見つかった | ${SITE_NAME}`}>
+  <Page title={`見つかった | ${SITE_NAME}`} picture={FOUND_PICTURE}>
     <h1>子猫が見つかった</h1>
     <p>鈴を鳴らすと、押し入れの奥から子猫が出てきた。お母さんの所へ連れて帰った。</p>
     <p class="left">{left > 0 ? `朝まで、あと${left}手残っていた。` : 'ちょうど朝になった。'}</p>
@@ -98,7 +110,7 @@ const Found = ({ left }: { left: number }) => (
 )
 
 const Morning = () => (
-  <Page title={`朝 | ${SITE_NAME}`}>
+  <Page title={`朝 | ${SITE_NAME}`} picture={MORNING_PICTURE}>
     <h1>朝になった</h1>
     <p>明るくなると、子猫は押し入れから自分で出てきた。お母さんのとなりで寝ている。</p>
     <TheEnd />

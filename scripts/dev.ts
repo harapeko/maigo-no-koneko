@@ -2,7 +2,12 @@ import { fileName, siteFiles } from './files'
 
 // 手元で遊ぶためのサーバー。ファイルは作らず、開くたびにページを作り直す
 
-const TYPES: Readonly<Record<string, string>> = { html: 'text/html', css: 'text/css', txt: 'text/plain' }
+const TYPES: Readonly<Record<string, string>> = {
+  html: 'text/html',
+  css: 'text/css',
+  txt: 'text/plain',
+  svg: 'image/svg+xml',
+}
 
 const server = Bun.serve({
   // この Mac の中からだけ開ける
