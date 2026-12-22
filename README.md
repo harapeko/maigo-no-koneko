@@ -30,7 +30,7 @@ Cloudflare に置く静的なサイトなら、同じ扉を付けて、ここの
 bun add github:harapeko/maigo-no-koneko#コミットの番号
 ```
 
-ビルドの最後に `_redirects` を書き出します。渡すのは、そのサイトにあるページの URL か、置くファイルの名前（`/about.html` など）です。扉とぶつかる URL があれば、ビルドが止まります。
+ビルドの最後に `_redirects` を書き出します。渡すのは、そのサイトにあるページの URL か、置くファイルの名前（`/about.html` など）です。扉とぶつかる URL があれば、ビルドが止まります。`.zip`・`.log`・`.sh` などで終わる URL と、`/admin`・`/install`・`/config` などで始まる URL は全部扉なので、そういうページやファイルのあるサイトでは使えません。
 
 ```ts
 import { probeRedirects } from 'maigo-no-koneko/probes'
