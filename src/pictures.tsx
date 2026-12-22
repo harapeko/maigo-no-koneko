@@ -16,7 +16,7 @@ const SEAT = FLOOR + 4 - 16
 type Box = { x: number; y: number; w: number; h: number; c: string }
 const Rect = ({ x, y, w, h, c }: Box) => <rect x={x} y={y} width={w} height={h} fill={c} />
 
-const NIGHT = '#141a38'
+export const NIGHT = '#141a38'
 const WALL = '#3a4170'
 const WOOD = '#8a6450'
 const WOOD_DARK = '#6b4a3d'

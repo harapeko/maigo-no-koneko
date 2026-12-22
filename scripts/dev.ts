@@ -8,6 +8,8 @@ const TYPES: Readonly<Record<string, string>> = {
   css: 'text/css',
   txt: 'text/plain',
   svg: 'image/svg+xml',
+  png: 'image/png',
+  xml: 'application/xml',
 }
 
 const server = Bun.serve({
@@ -24,7 +26,7 @@ const server = Bun.serve({
     const type = TYPES[name.split('.').at(-1) ?? ''] ?? 'text/html'
     return new Response(body ?? files.get('404.html'), {
       status: body === undefined ? 404 : 200,
-      headers: { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store' },
+      headers: { 'content-type': type === 'image/png' ? type : `${type}; charset=utf-8`, 'cache-control': 'no-store' },
     })
   },
 })

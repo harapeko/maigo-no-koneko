@@ -42,11 +42,14 @@ await Bun.write('dist/_redirects', probeRedirects(['/', '/about']))
 
 先に作っておく静的なページだけです。今いる部屋や残りの手数は URL で表し、どこにも保存しません。アクセス解析のスクリプトは入れていません。
 
+検索に出すのは入口だけです。遊びの途中のページには noindex を付けています。
+
 - `bun install`: 依存を入れる
 - `bun run dev`: 手元で遊ぶ（http://localhost:3300/）
 - `bun run check`: 型・整形・テストを確かめる
 - `bun run build`: `dist/` にサイトを作る
 - `bun run readme`: この README の絵（`docs/`）を描き直す
+- `bun run images`: リンクを貼ったときの画像とアイコン（`src/images/`）を描き直す。Playwright の Chromium と、Mac のフォントを使う
 
 猫のドット絵の一部は、同じ作者の [cat-glucose-log-viewer](https://github.com/harapeko/cat-glucose-log-viewer) から写しました。
 

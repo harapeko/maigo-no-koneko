@@ -1,6 +1,6 @@
 // 終わらない夜への扉。ほかのサイトもこのファイルだけを読み込むので、ここではほかのファイルを読み込まない
 
-const SITE = 'https://maigo-no-koneko.harapeko.dev'
+export const SITE_URL = 'https://maigo-no-koneko.harapeko.dev'
 
 export const ENDLESS_ENTRANCE = '/ura'
 
@@ -90,7 +90,7 @@ export const isProbe = (path: string) =>
  * 扉を開いた相手を終わらない夜へ飛ばす、Cloudflare の _redirects の中身。
  * _redirects はページより先に効くので、pages（そのサイトにある URL かファイルの名前）が扉とぶつかるときは止める
  */
-export const probeRedirects = (pages: Iterable<string>, to = `${SITE}${ENDLESS_ENTRANCE}`) => {
+export const probeRedirects = (pages: Iterable<string>, to = `${SITE_URL}${ENDLESS_ENTRANCE}`) => {
   // /login.html と /login/index.html は、/login で開かれる
   const hidden = [...pages].filter((page) => isProbe(page.replace(/(\/index)?\.html$/, '')))
   if (hidden.length > 0) throw new Error(`終わらない夜への扉とぶつかる URL があります: ${hidden.join(' ')}`)

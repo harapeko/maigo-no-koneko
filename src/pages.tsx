@@ -12,24 +12,32 @@ import {
   statePath,
 } from './house'
 import { BELL_PICTURE, ENTRANCE_PICTURE, FOUND_PICTURE, ICON, MORNING_PICTURE, roomPicture, SIZE } from './pictures'
+import { SITE_URL } from './probes'
 
 // サイトのページをすべて文字列で作る。AI が HTML をそのまま読んでも短く済むよう、見た目は style.css に分ける。
 
-const SITE_NAME = '迷子の子猫'
+export const SITE_NAME = '迷子の子猫'
+/** 検索結果とリンクに出す説明 */
+const DESCRIPTION = '夜の家で、迷子の子猫を探す小さな遊びです。文とリンクだけで遊べるので、AI にも遊んでもらえます。'
+/** リンクを貼ったときの画像（px）。X・Slack・GitHub がそのまま使える 1200×630 */
+export const SITE_IMAGE = { name: 'site.png', width: 1200, height: 630 }
+/** 検索結果とタブのアイコン（px）。Google は 48 の倍数を勧める */
+export const ICON_IMAGE = { name: 'icon.png', size: 192 }
 /** 入口と、はじめの玄関と、15手ぶんのページ */
 const MAX_PAGES = MOVES + 2
 
 type PageProps = { title: string; head?: Child; picture?: string; children: Child }
 
-/** picture は飾り。なくても遊べるので、読み上げと AI には出さない（alt は空） */
-export const Page = ({ title, head, picture, children }: PageProps) => (
+/** picture は飾り。なくても遊べるので、読み上げと AI には出さない（alt は空）。head を渡さないページは、検索結果に出さない */
+export const Page = ({ title, head = <meta name="robots" content="noindex" />, picture, children }: PageProps) => (
   <html lang="ja">
     <head>
       <meta charset="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <title>{title}</title>
       {head}
-      <link rel="icon" href={ICON} />
+      <link rel="icon" href={ICON} type="image/svg+xml" />
+      <link rel="icon" href={`/${ICON_IMAGE.name}`} type="image/png" sizes={`${ICON_IMAGE.size}x${ICON_IMAGE.size}`} />
       <link rel="stylesheet" href="/style.css" />
     </head>
     <body>
@@ -39,9 +47,42 @@ export const Page = ({ title, head, picture, children }: PageProps) => (
   </html>
 )
 
+/** 検索エンジンに伝える、サイトの名前と説明。評価などページに書いていないことは入れない */
+const structuredData = () =>
+  JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    description: DESCRIPTION,
+    inLanguage: 'ja',
+  }).replaceAll('<', '\\u003c')
+
+/** 検索結果とリンクに出すのは、入口だけ */
+const EntranceHead = () => {
+  const image = `${SITE_URL}/${SITE_IMAGE.name}`
+  return (
+    <>
+      <meta name="description" content={DESCRIPTION} />
+      <link rel="canonical" href={`${SITE_URL}/`} />
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content={SITE_NAME} />
+      <meta property="og:title" content={SITE_NAME} />
+      <meta property="og:description" content={DESCRIPTION} />
+      <meta property="og:url" content={`${SITE_URL}/`} />
+      <meta property="og:locale" content="ja_JP" />
+      <meta property="og:image" content={image} />
+      <meta property="og:image:width" content={String(SITE_IMAGE.width)} />
+      <meta property="og:image:height" content={String(SITE_IMAGE.height)} />
+      <meta property="og:image:alt" content="夜の屋根の上に、ドット絵の猫が6匹並んでいる" />
+      <meta name="twitter:card" content="summary_large_image" />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
+    </>
+  )
+}
+
 const Entrance = () => (
-  // 検索結果に出さない。リンク先も検索エンジンにたどらせない
-  <Page title={SITE_NAME} head={<meta name="robots" content="noindex, nofollow" />} picture={ENTRANCE_PICTURE}>
+  <Page title={SITE_NAME} head={<EntranceHead />} picture={ENTRANCE_PICTURE}>
     <h1>{SITE_NAME}</h1>
     <p>夜の家で、迷子の子猫を探す遊びです。文とリンクだけで遊べます。</p>
     <p>

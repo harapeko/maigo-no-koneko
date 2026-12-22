@@ -5,14 +5,13 @@ User-agent: Google-Agent
 Allow: /
 Disallow: /ura
 
-# AI の学習と検索のためのロボットは、全部断る
+# AI の学習のためのロボットは断る
 User-agent: ClaudeBot
-User-agent: Claude-SearchBot
 User-agent: GPTBot
-User-agent: OAI-SearchBot
 Disallow: /
 
-# そのほかは入口だけ。入口の noindex を読んでもらうため、入口は断らない
+# 検索のロボット（AI の検索も）は、/ura のほかを読んでよい。検索に出すのは入口だけ（ほかのページは noindex）
 User-agent: *
-Allow: /$
-Disallow: /
+Disallow: /ura
+
+Sitemap: https://maigo-no-koneko.harapeko.dev/sitemap.xml

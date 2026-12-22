@@ -23,7 +23,7 @@ describe('終わらない夜への扉', () => {
   })
 
   it('このサイトでは同じサイトの中へ、ほかのサイトからはこのサイトへ飛ばす', async () => {
-    const own = (await siteFiles()).get('_redirects') ?? ''
+    const own = String((await siteFiles()).get('_redirects'))
     expect(own).toStartWith(`/.env ${ENDLESS_ENTRANCE} 302\n`)
     expect(probeRedirects(['/'])).toBe(
       own.replaceAll(` ${ENDLESS_ENTRANCE} `, ' https://maigo-no-koneko.harapeko.dev/ura '),
