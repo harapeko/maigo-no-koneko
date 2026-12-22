@@ -4,32 +4,30 @@ export const SITE_URL = 'https://maigo-no-koneko.harapeko.dev'
 
 export const ENDLESS_ENTRANCE = '/ura'
 
-/** どのサイトでも、ふつうの用事（証明書や連絡先の確認など）で開かれる場所。扉より先に見て、そのまま通す */
-const OPEN = '/.well-known/'
-
-const inOpen = (path: string) => path.startsWith(OPEN)
-
 /**
  * 扉の一覧。攻撃する人が覗きそうな URL を、Cloudflare の _redirects の書き方で並べる。
  * 「*」は「/」も含めて何文字にでも、「:dir」は「/」までのひと区切りに当たる。「*」は1行に1つまで。
  * 先頭の「/」は、最後にまとめて付ける。
  *
+ * どの行が先に効くかには頼らない。手元の Cloudflare では先に書いた行が効くが、本番では
+ * 「/.well-known/* をそのまま通す」行を先に書いても、あとの「/.*」が効いた（2026-12-22）
+ *
  * このサイトにも、入れてもらうサイトにもないものだけを書く。攻撃ではない相手も開いてみる URL
- * （/llms.txt・/openapi.yaml・/sitemap.xml.gz・/api・/graphql・/mcp など）に当たる形は書かない
+ * （/.well-known/・/llms.txt・/openapi.yaml・/sitemap.xml.gz・/api・/graphql・/mcp など）に当たる形は書かない
  */
 const PROBES = [
-  // そのまま通す場所にも、乗っ取ったサイトに隠すプログラムを探しに来る
-  '.well-known/*.php',
-  // 「.」で始まるもの（/.env・/.git/config・/.aws/credentials・/.claude/mcp.json など）
-  '.*',
-  '_.env*',
+  // 「.」で始まり、あとに「/」がないもの（/.env・/.npmrc など）。/.well-known/ の中には当たらない
+  '.:dir',
+  // 「.」で始まるフォルダの中（/.git/config・/.aws/credentials・/.claude/mcp.json など）。よく探される頭の文字だけ
+  ...[...'abcdeghikmnpstv'].map((letter) => `.${letter}*`),
+  ...['.windsurf/mcp.json', '.junie/mcp.json', '_.env.dev'],
   ':dir/.env*',
   ':dir/.git/*',
   // 環境変数・鍵・設定。どのフォルダにあっても
-  ...['env', 'pem', 'key', 'pfx', 'tfstate', 'tfvars'].map((end) => `*.${end}`),
+  ...['env', 'pem', 'key', 'tfstate'].map((end) => `*.${end}`),
   ...['ini', 'conf', 'cfg', 'config', 'properties', 'inc', 'dist', 'lock'].map((end) => `*.${end}`),
-  ...['config.json', 'settings.json', 'secrets.json', 'credentials.json', 'config.toml'].map((end) => `*${end}`),
-  ...['config.yml', 'config.yaml', 'compose.yml', 'compose.yaml', 'database.yml'].map((end) => `*${end}`),
+  ...['config.json', 'secrets.json', 'credentials.json', 'compose.yml'].map((end) => `*${end}`),
+  ...['settings.json', 'appsettings.json', 'terraform.tfvars', 'compose.yaml', 'docker-compose.yaml'],
   '*passwd',
   ...['appsettings.Development.json', 'appsettings.Production.json', 'package.json', 'composer.json'],
   ...['id_rsa', 'id_dsa', 'id_ecdsa', 'id_ed25519', 'authorized_keys', 'secring.pgp'],
@@ -41,7 +39,7 @@ const PROBES = [
   ...['bak', 'backup', 'old', 'orig', 'save', 'swp', 'tmp', 'log'].map((end) => `*.${end}`),
   '*_log',
   '*~',
-  ...['sql', 'sqlite', 'db', 'mdb', 'dump'].map((end) => `*.${end}`),
+  ...['sql', 'sqlite', 'db', 'mdb'].map((end) => `*.${end}`),
   ...['zip', 'tar', 'tar.gz', 'sql.gz', 'tgz', 'rar', 'bz2', '7z', 'jar', 'war'].map((end) => `*.${end}`),
   // サーバーで動くプログラム。どちらのサイトも静的なファイルだけなので、1つもない
   ...['php', 'asp', 'aspx', 'jsp', 'cgi', 'py', 'pl', 'rb', 'sh'].map((end) => `*.${end}`),
@@ -54,14 +52,15 @@ const PROBES = [
   ':dir/wp-*',
   'bitrix/*',
   'app/etc/local.xml',
-  'app/config/parameters.yml',
+  ...['app/config/parameters.yml', 'app/config/database.yml'],
   // 管理・設置・デバッグの画面と、データベースやログの置き場所
-  ...['admin', 'login', 'install', 'config', 'debug', 'actuator', '_profiler', '_ignition'].map((start) => `${start}*`),
+  ...['admin', 'login', 'install', 'config', 'debug', 'actuator', '_profiler'].map((start) => `${start}*`),
   ...['php', 'pma', 'db', 'database', 'mysql', 'sql', 'dump', 'backup', 'logs'].map((start) => `${start}*`),
+  ...['_ignition/execute-solution', '_ignition/health-check'],
   ...['signin', 'user/login', 'server-info', 'server-status', 'console', 'console/', 'webadmin', 'webadmin/'],
   ...['myadmin/', 'manager/html', 'jenkins/script', 'jolokia', 'jolokia/list', 'jmx-console/', 'telescope'],
   // 開発の道具・サーバーの部品・ネットワークの機器の、知られている弱い所
-  ...['@fs', '$(pwd)', 'WEB-INF', 'META-INF', 'geoserver', '__api__'].map((folder) => `${folder}/*`),
+  ...['@fs', 'WEB-INF', 'META-INF', 'geoserver', '__api__'].map((folder) => `${folder}/*`),
   ...['invoker/JMXInvokerServlet', 'HNAP1/', 'remote/login', 'owa/', 'ecp/', 'cmd'],
   ...['api/sonicos/is-sslvpn-enabled', 'simZysh/register_main/setCookie'],
   ...['ISAPI/Streaming/channels/10101', 'Streaming/Channels/10201'],
@@ -77,8 +76,7 @@ const pattern = (probe: string) => {
 
 const PATTERNS = PROBES.map(pattern)
 
-export const isProbe = (path: string) =>
-  PROBES.some((probe, i) => (inOpen(probe) || !inOpen(path)) && PATTERNS[i]!.test(path))
+export const isProbe = (path: string) => PATTERNS.some((probe) => probe.test(path))
 
 /**
  * 扉を開いた相手を終わらない夜へ飛ばす、Cloudflare の _redirects の中身。
@@ -88,14 +86,8 @@ export const probeRedirects = (pages: Iterable<string>, to = `${SITE_URL}${ENDLE
   // /login.html と /login/index.html は、/login で開かれる
   const hidden = [...pages].filter((page) => isProbe(page) || isProbe(page.replace(/(\/index)?\.html$/, '')))
   if (hidden.length > 0) throw new Error(`終わらない夜への扉とぶつかる URL があります: ${hidden.join(' ')}`)
-  const doors = (probes: string[]) => probes.map((probe) => `${probe} ${to} 302`)
-  // 「*」や「:dir」のある行は、ない行よりあとに書く決まり。ある行どうしは、先に書いた行が効く
-  const wild = PROBES.filter((probe) => /[*:]/.test(probe))
-  return [
-    ...doors(PROBES.filter((probe) => !wild.includes(probe))),
-    ...doors(wild.filter(inOpen)),
-    `${OPEN}* ${OPEN}:splat 200`,
-    ...doors(wild.filter((probe) => !inOpen(probe))),
-    '',
-  ].join('\n')
+  // 「*」や「:dir」のある行は、ない行よりあとに書く決まり
+  return [...PROBES.filter((probe) => !/[*:]/.test(probe)), ...PROBES.filter((probe) => /[*:]/.test(probe))]
+    .map((probe) => `${probe} ${to} 302\n`)
+    .join('')
 }

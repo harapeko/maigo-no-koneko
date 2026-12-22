@@ -89,6 +89,7 @@ describe('終わらない夜への扉', () => {
       '/main.js.map',
       '/uploads/cat.jpg',
       '/autodiscover/autodiscover.xml',
+      '/.well-known/',
       '/.well-known/acme-challenge/abc_DEF-123',
       '/.well-known/apple-app-site-association',
       '/.well-known/ard.json',
@@ -112,6 +113,11 @@ describe('終わらない夜への扉', () => {
     expect(probeRedirects(['/'])).toBe(
       own.replaceAll(` ${ENDLESS_ENTRANCE} `, ' https://maigo-no-koneko.harapeko.dev/ura '),
     )
+  })
+
+  it('どの行も同じ所へ飛ばす（本番では、先に書いた行が効くとは限らないので、順番に頼らない）', () => {
+    const lines = probeRedirects([]).trim().split('\n')
+    expect(lines.filter((line) => !line.endsWith(' https://maigo-no-koneko.harapeko.dev/ura 302'))).toStrictEqual([])
   })
 
   it('サイトのページが扉とぶつかるときは、名前を挙げて止める', () => {
@@ -139,8 +145,6 @@ describe('終わらない夜への扉', () => {
     expect(plain).toBeLessThanOrEqual(2000)
     expect(dynamic.slice(plain).every(Boolean)).toBe(true)
     expect(sources.length - plain).toBeLessThanOrEqual(100)
-    // 「*」のある行は先に書いた行が効くので、そのまま通す行は、扉より前に書く
-    expect(sources.slice(plain, plain + 2)).toStrictEqual(['/.well-known/*.php', '/.well-known/*'])
     // 「*」が2つある行は、Cloudflare が読み飛ばす
     expect(sources.filter((source) => source.split('*').length > 2)).toStrictEqual([])
     expect(new Set(sources).size).toBe(sources.length)
